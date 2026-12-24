@@ -28,14 +28,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		camera.rotation.x = clamp(camera.rotation.x, deg_to_rad(-80), deg_to_rad(80))
 
 func _physics_process(delta: float) -> void:
-	var input_dir := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+	var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_backward")
 	var direction := (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
 	var speed := sprint_speed if Input.is_key_pressed(KEY_SHIFT) else move_speed
 
 	if is_on_floor():
 		is_wall_running = false
 		wall_run_timer = 0.0
-		if Input.is_action_just_pressed("ui_accept"):
+		if Input.is_action_just_pressed("jump"):
 			velocity.y = jump_velocity
 	else:
 		var can_wall_run := is_on_wall() and input_dir.y < 0.0 and wall_run_timer < max_wall_run_time
@@ -53,7 +53,7 @@ func _physics_process(delta: float) -> void:
 			velocity.x = wall_forward.x * wall_run_speed
 			velocity.z = wall_forward.z * wall_run_speed
 
-			if Input.is_action_just_pressed("ui_accept"):
+			if Input.is_action_just_pressed("jump"):
 				velocity = wall_normal * wall_jump_push + Vector3.UP * wall_jump_up
 				is_wall_running = false
 		else:
