@@ -9,6 +9,8 @@ extends CharacterBody3D
 @export var gravity: float = 16.0
 @export var wall_gravity: float = 3.2
 @export var max_wall_run_time: float = 1.6
+@export var wall_tilt_deg: float = 10.0
+@export var tilt_speed: float = 10.0
 
 @onready var camera: Camera3D = $Camera3D
 
@@ -65,5 +67,11 @@ func _physics_process(delta: float) -> void:
 		else:
 			velocity.x = move_toward(velocity.x, 0, speed)
 			velocity.z = move_toward(velocity.z, 0, speed)
+
+	var side := wall_normal.dot(transform.basis.x)
+	var target_tilt := 0.0
+	if is_wall_running:
+		target_tilt = deg_to_rad(wall_tilt_deg) if side >= 0.0 else deg_to_rad(-wall_tilt_deg)
+	camera.rotation.z = lerp_angle(camera.rotation.z, target_tilt, tilt_speed * delta)
 
 	move_and_slide()
